@@ -21,7 +21,7 @@ def _load_split(split_dir: str):
 
     Returns:
         X : np.ndarray of shape (N, 48, 48, 1), dtype float32, values in [0, 1]
-        y : np.ndarray of shape (N,), dtype int64 — integer class index
+        y : np.ndarray of shape (N, num_classes), dtype float32 — one-hot encoded labels
     """
     images = []
     labels = []
@@ -38,7 +38,8 @@ def _load_split(split_dir: str):
             labels.append(LABEL_TO_IDX[label])
 
     X = np.array(images, dtype=np.float32)[..., np.newaxis]  # (N, 48, 48, 1)
-    y = np.array(labels, dtype=np.int64)                     # (N,)
+    y_idx = np.array(labels, dtype=np.int64)                 # (N,)
+    y = np.eye(len(LABELS), dtype=np.float32)[y_idx]         # (N, num_classes) one-hot
     return X, y
 
 
@@ -47,7 +48,7 @@ def load_training_dataset():
 
     Returns:
         X : np.ndarray  shape (N, 48, 48, 1)  — pixel values in [0, 1]
-        y : np.ndarray  shape (N,)             — integer class labels (see LABELS)
+        y : np.ndarray  shape (N, num_classes)  — one-hot encoded labels (see LABELS)
     """
     data_dir = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(__file__), "data"))
     train_dir = os.path.join(data_dir, "train")
@@ -59,7 +60,7 @@ def load_testing_dataset():
 
     Returns:
         X : np.ndarray  shape (N, 48, 48, 1)  — pixel values in [0, 1]
-        y : np.ndarray  shape (N,)             — integer class labels (see LABELS)
+        y : np.ndarray  shape (N, num_classes)  — one-hot encoded labels (see LABELS)
     """
     data_dir = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(__file__), "data"))
     test_dir = os.path.join(data_dir, "test")
