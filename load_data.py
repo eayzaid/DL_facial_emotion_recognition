@@ -2,12 +2,10 @@ import os
 import glob
 import numpy as np
 from PIL import Image
-
+import matplotlib.pyplot as plt
 # Emotion labels sorted alphabetically to ensure consistent integer encoding
 LABELS = sorted(["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"])
 LABEL_TO_IDX = {label: idx for idx, label in enumerate(LABELS)}
-
-IMG_SIZE = (48, 48)  # (width, height)
 
 
 def _load_split(split_dir: str):
@@ -32,8 +30,8 @@ def _load_split(split_dir: str):
         if not os.path.isdir(class_dir):
             continue
         for img_path in glob.glob(os.path.join(class_dir, "*.jpg")):
-            img = Image.open(img_path).convert("L").resize(IMG_SIZE)  # we use L for gray , because they are monochrome images
-            arr = np.array(img, dtype=np.float32) / 255.0   # normalize to [0, 1]
+            img = Image.open(img_path).convert("L")  # we use L for gray , because they are monochrome images
+            arr = np.array(img, dtype=np.float32) / 255   # normalize to [0, 1]
             images.append(arr)
             labels.append(LABEL_TO_IDX[label])
 
