@@ -52,7 +52,7 @@ def plot_class_distribution(y: np.ndarray, title: str = "Emotion Class Distribut
 
 
 #TESTED 
-def get_class_weights(y: np.ndarray , max_weight: int ):
+def get_class_weights(y: np.ndarray , max_weight: float ):
     """
     This class is going to return the class weights based on the training labels.
 
@@ -66,4 +66,4 @@ def get_class_weights(y: np.ndarray , max_weight: int ):
         y=y_integers
     )
     
-    return { idx : min(weight,max_weight) for idx,weight in enumerate(weights)}
+    return { idx : np.min([weight,max_weight]) for idx,weight in enumerate(weights)}
