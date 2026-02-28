@@ -6,8 +6,8 @@ from sklearn.metrics import confusion_matrix
 # Make sure your LABELS array matches exactly how your data was loaded
 LABELS = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
 
-def generate_confusion_matrix(model, X_val, Y_val):
-    print("\n--- Generating Final Confusion Matrix ---")
+def generate_confusion_matrix(model, X_val, Y_val, title="Validation Confusion Matrix"):
+    print(f"\n--- Generating: {title} ---")
     
     # 1. Forward pass: Get the raw probabilities from the model
     predictions = model.predict(X_val)
@@ -18,12 +18,13 @@ def generate_confusion_matrix(model, X_val, Y_val):
     
     # 3. Calculate the matrix math
     cm = confusion_matrix(y_true_classes, y_pred_classes)
+    accuracy = np.mean(y_true_classes == y_pred_classes) * 100
     
     # 4. Plot it visually
     plt.figure(figsize=(10, 8))
     sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', 
                 xticklabels=LABELS, yticklabels=LABELS)
-    plt.title('Validation Confusion Matrix')
+    plt.title(f"{title}\nAccuracy: {accuracy:.2f}%")
     plt.ylabel('True Emotion')
     plt.xlabel('Predicted Emotion')
     plt.show()
