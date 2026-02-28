@@ -28,3 +28,23 @@ def generate_confusion_matrix(model, X_val, Y_val, title="Validation Confusion M
     plt.ylabel('True Emotion')
     plt.xlabel('Predicted Emotion')
     plt.show()
+
+def save_model(model) : 
+    """
+    Save a Keras model's architecture and weights to disk.
+
+    The model's architecture is serialized to JSON and written to
+    `./model/model.json`, and the model's weights are saved in H5 format
+    to `./model/model.weights.h5`.
+
+    Parameters
+    ----------
+    model :
+        A Keras model instance that provides `to_json()` and `save_weights()`
+        methods.
+    """
+    model_json = model.to_json()
+    with open("./model/model.json", "w", encoding="utf-8") as json_file:
+        json_file.write(model_json)
+    model.save_weights("./model/model.weights.h5")
+    print("Saved model architecture to model.json and weights to model.weights.h5")
