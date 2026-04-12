@@ -1,3 +1,7 @@
+import random
+import numpy as np
+import tensorflow as tf
+
 from keras.models import Sequential
 from keras.layers import (Conv2D, MaxPooling2D, BatchNormalization,
                           Dense, Flatten, Input, Dropout)
@@ -45,6 +49,17 @@ DENSE_L2_LAMBDA = 0.001
 DROPOUT_RATE = 0.5
 
 # ──────────────────────────────────────────────
+#  Reproducibility
+# ──────────────────────────────────────────────
+SEED = 42
+
+def set_seeds(seed: int = SEED) -> None:
+    """Fix all relevant RNG seeds for reproducible runs."""
+    random.seed(seed)
+    np.random.seed(seed)
+    tf.random.set_seed(seed)
+
+# ──────────────────────────────────────────────
 #  Training
 # ──────────────────────────────────────────────
 LEARNING_RATE = 0.0003
@@ -64,7 +79,11 @@ LR_REDUCE_MIN = 1e-6
 
 ## Model Creation
 
-def create_model():
+def create_model(dropout_rate: float = DROPOUT_RATE,
+                 l2_lambda: float = DENSE_L2_LAMBDA,
+                 learning_rate: float = LEARNING_RATE) -> Sequential:
+    """Build, compile, and return the CNN model."""
+    set_seeds()
     model = Sequential([
         Input(shape=INPUT_SHAPE),
 
@@ -123,21 +142,28 @@ def create_model():
         ## Dense Head
         Flatten(),
 
-        Dense(DENSE_UNITS, kernel_regularizer=l2(DENSE_L2_LAMBDA)),
+        Dense(DENSE_UNITS, kernel_regularizer=l2(l2_lambda)),
         BatchNormalization(),
         LeakyReLU(alpha=LEAKY_RELU_ALPHA),
-        Dropout(DROPOUT_RATE),
+        Dropout(dropout_rate),
 
-        Dense(DENSE_UNITS, kernel_regularizer=l2(DENSE_L2_LAMBDA)),
+        Dense(DENSE_UNITS, kernel_regularizer=l2(l2_lambda)),
         BatchNormalization(),
         LeakyReLU(alpha=LEAKY_RELU_ALPHA),
-        Dropout(DROPOUT_RATE),
+        Dropout(dropout_rate),
 
         Dense(NUM_CLASSES, activation='softmax')
     ])
+
+    model.compile(
+        optimizer=Adam(learning_rate=learning_rate),
+        loss=CategoricalCrossentropy(label_smoothing=LABEL_SMOOTHING),
+        metrics=["accuracy"]
+    )
     return model
 
 def train_model():
+    set_seeds()
 
     print("Loading Training Data...")
     XTrain, YTrain = load_training_dataset()
@@ -157,12 +183,6 @@ def train_model():
         patience=LR_REDUCE_PATIENCE,
         min_lr=LR_REDUCE_MIN,
         verbose=1
-    )
-
-    model.compile(
-        optimizer=Adam(learning_rate=LEARNING_RATE),
-        loss=CategoricalCrossentropy(label_smoothing=LABEL_SMOOTHING),
-        metrics=["accuracy"]
     )
 
     print("Commencing Training...")
